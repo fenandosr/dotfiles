@@ -2,7 +2,7 @@
 import = ["~/.config/alacritty/theme.toml"]
 
 [window]
-opacity = 0.85
+opacity = 1.0
 padding = { x = 10, y = 10 }
 dimensions = { columns = 126, lines = 42 }
 decorations = "full"
