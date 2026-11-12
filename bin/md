@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# md [archivo.md ...] — abre markdown en MarkEdit. Sin args, solo abre la app.
+# Si el archivo no existe lo crea vacío (open -a falla con rutas inexistentes).
+
+[[ "$OSTYPE" == darwin* ]] || { echo "Solo macOS" >&2; exit 1; }
+
+for f in "$@"; do
+  [[ -e "$f" ]] || touch -- "$f"
+done
+
+exec open -a MarkEdit -- "$@"
