@@ -1,0 +1,9 @@
+#!/bin/sh
+# tw <repo>: window <repo> con dos panes (3/4 arriba, 1/4 abajo) en ~/repos/<repo>
+[ -n "$TMUX" ] || { echo "tw: corre esto dentro de tmux" >&2; exit 1; }
+[ $# -eq 1 ] || { echo "uso: tw <repo>" >&2; exit 1; }
+dir="$HOME/repos/$1"
+[ -d "$dir" ] || { echo "tw: no existe $dir" >&2; exit 1; }
+top=$(tmux new-window -P -F '#{pane_id}' -n "$1" -c "$dir") || exit 1
+tmux split-window -v -l 25% -t "$top" -c "$dir"
+tmux select-pane -t "$top"

@@ -131,6 +131,7 @@ chsh -s $(which zsh)         # si el shell elegido fue zsh
 | `add-ssh-key` | `base` | Genera llave SSH e imprime la pública |
 | `init-sudo` | `base` | Configura sudoers sin contraseña para el usuario actual |
 | `dotfiles-update` | `base` | Re-mergea las ramas del host según `~/.dotfiles-host` |
+| `tw <repo>` | `base` | Window de tmux en `~/repos/<repo>` con dos panes apilados (3/4 y 1/4) |
 | `jlab`, `jn-genomics` | `profile-full` | Lanzan JupyterLab/Notebook desde el env conda correspondiente |
 | `conda-register-kernel`, `uv-register-kernel` | `profile-full` | Registra un env (uv o conda) como kernel de Jupyter |
 | `aws/ses-smtp-user` | `tools-aws` | Crea un usuario IAM de envío SES y deriva sus credenciales SMTP |
