@@ -6,12 +6,13 @@
 #   -t PCT    transparencia solo del fondo de la terminal, 0-100 (default 0); el texto queda sólido
 #   -d SEG    espera antes de capturar
 #   -i PNG    usar una captura existente en vez de capturar
+#   -n        no copiar al portapapeles (por default se copia)
 #   -o PNG    archivo de salida
 set -euo pipefail
-bg=; pad=160; alpha=100; trans=0; delay=0; in=; out="$HOME/Pictures/Screenshots/term-$(date +%Y%m%d-%H%M%S).png"
-while getopts b:p:a:t:d:i:o: f; do
-  case $f in b) bg=$OPTARG;; p) pad=$OPTARG;; a) alpha=$OPTARG;; t) trans=$OPTARG;; d) delay=$OPTARG;; i) in=$OPTARG;; o) out=$OPTARG;;
-    *) sed -n '2,10p' "$0" >&2; exit 1;; esac
+bg=; pad=160; alpha=100; trans=0; copy=1; delay=0; in=; out="$HOME/Pictures/Screenshots/term-$(date +%Y%m%d-%H%M%S).png"
+while getopts b:p:a:t:d:i:o:n f; do
+  case $f in b) bg=$OPTARG;; p) pad=$OPTARG;; a) alpha=$OPTARG;; t) trans=$OPTARG;; d) delay=$OPTARG;; i) in=$OPTARG;; o) out=$OPTARG;; n) copy=0;;
+    *) sed -n '2,11p' "$0" >&2; exit 1;; esac
 done
 [ -z "$bg" ] || [ -f "$bg" ] || { echo "tshot: no existe $bg" >&2; exit 1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -49,3 +50,12 @@ magick -quiet "$tmp/bg.miff" \
   "$tmp/fg.miff" -gravity center -geometry +0+0 -composite \
   -depth 8 -define png:compression-level=1 "$out"
 echo "$out"
+if [ "$copy" = 1 ]; then
+  # la ruta viaja como argumento, no dentro del código AppleScript
+  case $out in /*) abs=$out;; *) abs="$PWD/$out";; esac
+  if osascript -e 'on run argv' -e 'set the clipboard to (read (POSIX file (item 1 of argv)) as «class PNGf»)' -e 'end run' "$abs"; then
+    echo "copiada al portapapeles" >&2
+  else
+    echo "tshot: no se pudo copiar al portapapeles" >&2
+  fi
+fi
