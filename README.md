@@ -113,6 +113,7 @@ chsh -s $(which zsh)         # si el shell elegido fue zsh
 | `dotfiles-update` | `base` | Re-mergea las ramas del host según `~/.dotfiles-host` |
 | `jlab`, `jn-genomics` | `profile-full` | Lanzan JupyterLab/Notebook desde el env conda correspondiente |
 | `conda-register-kernel`, `uv-register-kernel` | `profile-full` | Registra un env (uv o conda) como kernel de Jupyter |
+| `tshot` | `os-macos` | Captura la ventana de iTerm2 sobre un fondo, con margen, sombra y transparencia (`-t`). Requiere imagemagick y permiso de grabación de pantalla |
 
 `~/.local/bin` es del host (uv, micromamba, wtfutil, symlinks de tool-installs) — nunca se trackea en el repo.
 
