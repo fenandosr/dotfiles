@@ -8,3 +8,4 @@ vim
 fzf
 ranger
 fnm
+imagemagick

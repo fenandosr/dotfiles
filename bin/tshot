@@ -1,0 +1,48 @@
+#!/bin/bash
+# tshot: captura la ventana actual de iTerm2 y la monta sobre un fondo con margen y sombra.
+#   -b IMG    imagen de fondo (default: degradado)
+#   -p PX     margen (default 160)
+#   -a PCT    opacidad de la ventana, 1-100 (default 100)
+#   -t PCT    transparencia solo del fondo de la terminal, 0-100 (default 0); el texto queda sólido
+#   -d SEG    espera antes de capturar
+#   -i PNG    usar una captura existente en vez de capturar
+#   -o PNG    archivo de salida
+set -euo pipefail
+bg=; pad=160; alpha=100; trans=0; delay=0; in=; out="$HOME/Pictures/Screenshots/term-$(date +%Y%m%d-%H%M%S).png"
+while getopts b:p:a:t:d:i:o: f; do
+  case $f in b) bg=$OPTARG;; p) pad=$OPTARG;; a) alpha=$OPTARG;; t) trans=$OPTARG;; d) delay=$OPTARG;; i) in=$OPTARG;; o) out=$OPTARG;;
+    *) sed -n '2,10p' "$0" >&2; exit 1;; esac
+done
+[ -z "$bg" ] || [ -f "$bg" ] || { echo "tshot: no existe $bg" >&2; exit 1; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+sleep "$delay"
+if [ -z "$in" ]; then
+  id=$(osascript -e 'tell application "iTerm2" to get id of current window')
+  in="$tmp/win.png"
+  screencapture -x -o -l"$id" "$in"
+fi
+read -r w h < <(magick identify -quiet -format '%w %h\n' "$in")
+W=$((w + 2*pad)); H=$((h + 2*pad))
+if [ -n "$bg" ]; then
+  magick -quiet "$bg" -auto-orient -resize "${W}x${H}^" -gravity center -extent "${W}x${H}" "$tmp/bg.png"
+else
+  magick -quiet -size "${W}x${H}" -define gradient:angle=135 gradient:'#2b1055-#12a4a4' "$tmp/bg.png"
+fi
+# sombra calculada con la ventana opaca; la opacidad se aplica solo a la ventana
+magick -quiet "$in" -alpha set -channel RGB -evaluate set 0 -channel A -evaluate multiply 0.85 +channel \
+  -bordercolor none -border 144 -channel RGBA -blur 0x36 +channel "$tmp/shadow.png"
+magick -quiet "$in" -alpha set -channel A -evaluate multiply "$(awk "BEGIN{print $alpha/100}")" +channel "$tmp/fg.png"
+# recorta la ventana de la sombra para que no oscurezca el interior translúcido
+magick -quiet "$tmp/shadow.png" \( "$in" -geometry +144+112 \) -compose DstOut -composite "$tmp/shadow.png"
+if [ "$trans" -gt 0 ]; then
+  # la captura sale opaca: se simula volviendo translúcido el color más frecuente (el fondo)
+  c=$(magick -quiet "$in" -alpha off -sample 25% -format %c histogram:info:- | sort -rn | awk 'NR==1' | grep -oE '#[0-9A-Fa-f]{6}' | awk 'NR==1')
+  a=$(awk "BEGIN{print (100-$trans)*$alpha/10000}")
+  rgb=$(printf '%d,%d,%d' "0x${c:1:2}" "0x${c:3:2}" "0x${c:5:2}")
+  magick -quiet "$tmp/fg.png" -alpha set -fuzz 3% -fill "rgba($rgb,$a)" -opaque "$c" "$tmp/fg.png"
+fi
+mkdir -p "$(dirname "$out")"
+magick -quiet "$tmp/bg.png" \
+  "$tmp/shadow.png" -gravity center -geometry +0+32 -compose over -composite \
+  "$tmp/fg.png" -gravity center -geometry +0+0 -composite "$out"
+echo "$out"
