@@ -157,6 +157,7 @@ chsh -s $(which zsh)         # si el shell elegido fue zsh
 ├── .bash_aliases             # Aliases compartidos
 ├── .gitconfig                # Git global — aliases, autocrlf, defaultBranch
 ├── .config/
+│   ├── tmux/cyberpunk.tmux     # base: tema de tmux (bordes y barra)
 │   ├── direnv/direnvrc        # profile-full: layouts uv, python-venv, pyenv, poetry
 │   ├── ranger/rc.conf          # base: muestra archivos ocultos
 │   ├── wtf/                    # profile-full: dashboard
